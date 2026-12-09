@@ -1,0 +1,33 @@
+name: daily-qc
+
+on:
+  schedule:
+    - cron: "30 3 * * 1-5"      # 09:00 IST, Monday to Friday (GitHub cron is always UTC)
+  workflow_dispatch: {}          # "Run workflow" button for demos
+
+concurrency:                     # never two runs at once
+  group: daily-qc
+  cancel-in-progress: false
+
+jobs:
+  qc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit tests (do not audit with broken rules)
+        run: python -m pytest -q
+      - name: Run QC
+        run: python -m qc.run
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Post to Teams
+        run: python -m qc.notify
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
