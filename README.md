@@ -2,6 +2,8 @@
 
 A small, working version of an AI-assisted quality-control pipeline: it audits virtual-assistant (VA) work against an SOP every day, posts findings to Microsoft Teams, and handles client disputes with an agent whose answers are validated by code.
 
+**Live demo:** https://va-qc-bot-atvxttq5rimfnbdammgkk7.streamlit.app (read-only dashboard, demo data)
+
 **Demo SOP (invented):** contact every new lead within 24h, leave a note, update the status.
 
 ```mermaid
