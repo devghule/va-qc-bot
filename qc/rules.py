@@ -71,6 +71,12 @@ def check_r3_status(lead: Lead, now: datetime) -> Finding | None:
     return None
 
 
+RULE_TEXT = {
+    "R1": "First contact with a new lead must happen within 24 hours of lead creation, unless an approved exception is recorded on the lead.",
+    "R2": "After first contact the VA must leave a note of at least 10 characters.",
+    "R3": "After first contact the lead status must no longer be 'new'.",
+}
+
 RULES = (check_r1_first_contact, check_r2_note, check_r3_status)
 
 

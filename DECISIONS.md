@@ -12,6 +12,12 @@
 | D8 | Postgres (Supabase) with the **session pooler** (port 5432) | JD names Postgres/Supabase; the direct connection is IPv6-only on the free plan, so GitHub Actions needs the pooler | Session pooler holds a connection per client; fine for a batch job |
 | D9 | Approved `exception_reason` skips R1 only | An exception to the contact deadline shouldn't excuse a missing note | Free-text reason is not validated; a real system would use an approvals table |
 
+| D10 | Agent **proposes**, code **decides** (`qc/dispute.py`) | A model can be wrong or tricked by text in a client message or VA note. Code checks the verdict is valid, quotes exist verbatim in the data, and WITHDRAWN only stands if the rule re-evaluated now passes | Some legitimate withdrawals become NEEDS_HUMAN. Safe default: a person decides |
+| D11 | Rules in code, the agent only handles disputes | Cheap, repeatable daily checks; the agent is used where judgement and plain-language replies help | Agent runs via Claude Code locally, not in the deployed job |
+| D12 | Teams via a Workflows **webhook** card, posted once (`notified_at`) | Simple, one-way, no app registration | At-least-once delivery: a crash between post and update can repeat a message. Replies are not read back; that needs Microsoft Graph or a bot |
+| D13 | `python -m qc.migrate` applies `schema.sql` (idempotent) | Same tool locally, in CI and for a fresh database | No version history. A real project would use a migration tool (Alembic, Supabase migrations) |
+| D14 | Claude Code permissions: allow only `qc.dispute` commands, deny reading `.env` | Least privilege for the agent; deny rules are enforced, instructions in prompts are not | Deny rules cover Claude's own tools, not every way a shell could read a file |
+
 ## Known limitations (say these before they are asked)
 - Sample SOP and data are invented. Real SOPs would be turned into rules by the decision-tree step.
 - "Meaningful note" is only a length check (R2).

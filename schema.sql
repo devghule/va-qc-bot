@@ -45,6 +45,8 @@ create table if not exists qc_findings (
   created_at    timestamptz not null default now(),
   unique (lead_id, rule)
 );
+-- Added in Stage 2: set when the finding has been posted to the client's Teams channel.
+alter table qc_findings add column if not exists notified_at timestamptz;
 create index if not exists findings_state_idx on qc_findings(state);
 
 -- Client team disagreements and the response agent's verdict (used in Stage 2).

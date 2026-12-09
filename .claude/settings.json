@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(python -m qc.dispute:*)", "Bash(python -m pytest:*)"],
+    "deny": ["Read(./.env)", "Read(./.env.*)"]
+  }
+}
