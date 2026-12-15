@@ -79,14 +79,20 @@ b.bar_chart({r["va_name"]: r["n"] for r in query(
 st.subheader("Disputes")
 disputes = query("""select d.id as dispute, d.finding_id as finding, d.client_message, d.verdict, d.reasoning
                     from disputes d order by d.id desc""")
-st.dataframe(disputes, width="stretch", hide_index=True) if disputes else st.info("No disputes yet.")
+if disputes:
+    st.dataframe(disputes, width="stretch", hide_index=True)
+else:
+    st.info("No disputes yet.")
 
 with st.expander("Teams message preview (not sent from this page)"):
     pick = st.selectbox("Client", [c["name"] for c in clients], key="preview")
     pf = query("""select f.id, f.rule, f.lead_id, l.va_name, f.evidence from qc_findings f
                   join leads l on l.id = f.lead_id join clients c on c.id = l.client_id
                   where c.name = %s and f.state = 'OPEN' order by f.id""", (pick,))
-    st.json(build_card(pick, pf)) if pf else st.write("No open findings for this client.")
+    if pf:
+        st.json(build_card(pick, pf))
+    else:
+        st.write("No open findings for this client.")
 
 with st.expander("Run history"):
     st.dataframe(runs, width="stretch", hide_index=True)
