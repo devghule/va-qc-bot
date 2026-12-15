@@ -1,6 +1,6 @@
 -- DEMO DATA. This DELETES existing rows in all tables, then reloads sample data.
 -- Timestamps are relative to now() so the demo always has fresh violations.
-truncate disputes, qc_findings, qc_runs, leads, clients restart identity cascade;
+truncate va_escalations, disputes, qc_findings, qc_runs, leads, clients restart identity cascade;
 
 insert into clients (name) values ('Acme Realty'), ('BrightSmile Dental');
 

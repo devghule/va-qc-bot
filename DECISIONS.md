@@ -17,8 +17,12 @@
 | D12 | Teams via a Workflows **webhook** card, posted once (`notified_at`) | Simple, one-way, no app registration | At-least-once delivery: a crash between post and update can repeat a message. Replies are not read back; that needs Microsoft Graph or a bot |
 | D13 | `python -m qc.migrate` applies `schema.sql` (idempotent) | Same tool locally, in CI and for a fresh database | No version history. A real project would use a migration tool (Alembic, Supabase migrations) |
 | D14 | Claude Code permissions: allow only `qc.dispute` commands, deny reading `.env` | Least privilege for the agent; deny rules are enforced, instructions in prompts are not | Deny rules cover Claude's own tools, not every way a shell could read a file |
+| D15 | **R4 weekly escalation** is per VA, not per lead: 3+ findings in the last 7 **weekdays** => "needs review" | A pattern across leads is a coaching signal that no single-lead rule can see. Weekends are skipped so a Friday-to-Tuesday stretch is not diluted by days nobody works | Date used is when the bot raised the finding (`created_at`, UTC), not the lead date. A weekend date counts as the Friday before it. No public-holiday calendar yet |
+| D16 | R4 is a pure function; `qc.run` feeds it and saves a **snapshot per run** (`va_escalations`, unique per run + VA) | Same testability as R1-R3 (D1, D2). A VA drops off the list on its own when findings age out or are WITHDRAWN, with no stale state to clean up | History is one row per run. WITHDRAWN findings are filtered in SQL; DISPUTED ones still count until a verdict says otherwise |
 
 ## Known limitations (say these before they are asked)
 - Sample SOP and data are invented. Real SOPs would be turned into rules by the decision-tree step.
 - "Meaningful note" is only a length check (R2).
 - Findings do not auto-close yet (D4).
+- R4 does not post to Teams yet; it is shown at the top of the dashboard only.
+- R4 treats public holidays as normal weekdays.
