@@ -43,6 +43,21 @@ if not runs:
     st.stop()
 
 last = runs[0]
+
+# R4: VAs who crossed the weekly threshold in the latest run. Shown first on purpose.
+try:
+    escalations = query(
+        "select va_name as va, violation_count as violations, window_start, window_end, evidence "
+        "from va_escalations where run_id = %s order by violation_count desc, va_name", (last["id"],))
+except Exception:                                        # table missing until `python -m qc.migrate` has run
+    escalations = None
+    st.warning("Escalation table not found. Run `python -m qc.migrate`.")
+if escalations:
+    st.error(f"NEEDS REVIEW: {len(escalations)} VA(s) with 3+ violations in the last 7 weekdays")
+    st.dataframe(escalations, width="stretch", hide_index=True)
+elif escalations is not None:
+    st.success("No VA needs review (fewer than 3 counted violations in the last 7 weekdays).")
+
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Last run", last["status"].upper())
 c2.metric("Leads checked", last["leads_checked"] or 0)

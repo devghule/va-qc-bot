@@ -59,3 +59,17 @@ create table if not exists disputes (
   evidence_quotes jsonb,
   created_at      timestamptz not null default now()
 );
+
+-- R4 weekly escalation: one row per (run, VA) who needed review in that run.
+-- A snapshot per run, so a VA drops off the list by itself once violations age out or are withdrawn.
+create table if not exists va_escalations (
+  id              serial primary key,
+  run_id          int  not null references qc_runs(id),
+  va_name         text not null,
+  violation_count int  not null,
+  window_start    date not null,
+  window_end      date not null,
+  evidence        text not null,
+  created_at      timestamptz not null default now(),
+  unique (run_id, va_name)
+);
